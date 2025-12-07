@@ -1,0 +1,551 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Barbershop Online Booking API",
+    "version": "0.0.1",
+    "description": "Документация для BSA15"
+  },
+  "tags": [
+    {
+      "name": "Расписание",
+      "description": "EXERCISE08/09: Управление расписанием мастеров"
+    },
+    {
+      "name": "Клиенты",
+      "description": "EXERCISE02-07: Регистрация и управление клиентами"
+    },
+    {
+      "name": "Уведомления",
+      "description": "EXERCISE09: Отправка системных уведомлений"
+    },
+    {
+      "name": "Бронирования",
+      "description": "Операции по удалению бронирований"
+    }
+  ],
+  "paths": {
+    "/api/slots/availability": {
+      "get": {
+        "tags": [
+          "Расписание"
+        ],
+        "summary": "EXERCISE09: Проверка доступности слота",
+        "description": "UC02: Основной сценарий шаг 4",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2023-10-01"
+            }
+          },
+          {
+            "name": "startTime",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "time",
+              "example": "10:00"
+            }
+          },
+          {
+            "name": "masterId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EXERCISE09: Слот доступен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotAvailability"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/SlotBookedError"
+          }
+        }
+      }
+    },
+    "/api/slots": {
+      "post": {
+        "tags": [
+          "Расписание"
+        ],
+        "summary": "EXERCISE09: Создание слота",
+        "description": "UC02: Основной сценарий шаг 6",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlotCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "EXERCISE09: Слот создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/SlotConflictError"
+          }
+        }
+      }
+    },
+    "/api/clients": {
+      "get": {
+        "tags": [
+          "Клиенты"
+        ],
+        "summary": "EXERCISE04: Проверка существования клиента",
+        "description": "UC04: Основной сценарий шаг 2",
+        "parameters": [
+          {
+            "name": "phone",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\+7\\d{10}$",
+              "example": "+79991234567"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EXERCISE04: Результат проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Клиенты"
+        ],
+        "summary": "EXERCISE04: Регистрация клиента",
+        "description": "UC04: Основной сценарий шаг 3",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "EXERCISE04: Клиент зарегистрирован",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ClientConflictError"
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "post": {
+        "tags": [
+          "Уведомления"
+        ],
+        "summary": "EXERCISE09: Отправка уведомления",
+        "description": "Отправка системного уведомления клиенту",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "EXERCISE09: Уведомление отправлено в очередь",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      }
+    },
+    "/api/bookings/{id}": {
+      "delete": {
+        "tags": [
+          "Бронирования"
+        ],
+        "summary": "Удаление бронирования",
+        "description": "Удаляет бронирование по идентификатору",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Бронирование успешно удалено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteBookingResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "EXERCISE07: Бронирование не найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "BOOKING_NOT_FOUND"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Бронирование с указанным ID не найдено"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SlotAvailability": {
+        "type": "object",
+        "properties": {
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "client": {
+            "$ref": "#/components/schemas/ClientInfo"
+          }
+        }
+      },
+      "SlotCreateRequest": {
+        "type": "object",
+        "required": [
+          "date",
+          "startTime",
+          "masterId"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time"
+          },
+          "masterId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SlotResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time"
+          },
+          "masterId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ClientInfo": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$"
+          }
+        }
+      },
+      "ClientCheckResponse": {
+        "type": "object",
+        "properties": {
+          "exists": {
+            "type": "boolean"
+          },
+          "clientData": {
+            "$ref": "#/components/schemas/ClientInfo"
+          }
+        }
+      },
+      "ClientCreateRequest": {
+        "type": "object",
+        "required": [
+          "phone",
+          "name"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$",
+            "example": "+79991234567"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "communicationChannel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "Telegram",
+              "WhatsApp",
+              "VK"
+            ]
+          }
+        }
+      },
+      "ClientResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tempPassword": {
+            "type": "string",
+            "pattern": "^(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,12}$"
+          },
+          "registrationDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationRequest": {
+        "type": "object",
+        "required": [
+          "type",
+          "clientPhone",
+          "message"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "Telegram",
+              "WhatsApp",
+              "VK"
+            ]
+          },
+          "clientPhone": {
+            "type": "string",
+            "pattern": "^\\+7\\d{10}$",
+            "example": "+79991234567"
+          },
+          "message": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Обязательно для Telegram/WhatsApp/VK"
+          }
+        }
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "Notification queued for delivery."
+          }
+        }
+      },
+      "DeleteBookingResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Booking deleted successfully."
+          }
+        }
+      }
+    },
+    "responses": {
+      "SlotBookedError": {
+        "description": "EXERCISE09: Слот занят (код 409)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "SLOT_BOOKED"
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Слот занят клиентом"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SlotConflictError": {
+        "description": "EXERCISE09: Конфликт данных слота (код 409)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "SLOT_CONFLICT"
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Слот уже существует или произошёл конфликт данных."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientConflictError": {
+        "description": "EXERCISE07: Конфликт данных (код 409)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "CLIENT_EXISTS"
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Клиент уже существует"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadRequestError": {
+        "description": "EXERCISE07: Невалидные данные (код 400)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "Invalid input."
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Некорректный формат телефона."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ServiceUnavailableError": {
+        "description": "EXERCISE07: Сервис недоступен (код 503)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "example": "SERVICE_UNAVAILABLE"
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Сервис временно недоступен."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
